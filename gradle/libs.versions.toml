@@ -25,7 +25,6 @@ runtime = "1.11.4"
 # noinspection GradleDependency
 compose-material3 = "1.5.0-alpha19" # DO NOT UPDATE. RIPPLE EFFECT BROKE AGAIN. TOUCH EFFECT BROKE TOO. FUCK. YOU. GOOGLE.
 libsu = "6.0.0"
-libxposed = "102.0.0"
 aboutlibraries = "15.2.0"
 kotlinpoet = "2.3.0"
 biometric = "1.2.0-alpha05"
@@ -36,9 +35,9 @@ ktor = "3.5.2"
 dexmaker = "2.28.6"
 
 # noinspection UnusedVersionCatalogEntry
-versionName = "4.02"
+versionName = "4.04"
 # noinspection UnusedVersionCatalogEntry
-namespace = "com.github.wekite"
+namespace = "com.smice.wefuck"
 # noinspection UnusedVersionCatalogEntry
 minSdk = "28"
 # noinspection UnusedVersionCatalogEntry
@@ -96,7 +95,6 @@ lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 google-protobuf-javalite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "google-protobuf" }
 okhttp3-okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 
-legacyxposed-api = { module = "de.robv.android.xposed:api", version = "82" }
 dexkit = { module = "org.luckypray:dexkit", version.ref = "dexkit" }
 dexmaker = { module = "com.linkedin.dexmaker:dexmaker", version.ref = "dexmaker" }
 #arsclib = { module = "io.github.reandroid:ARSCLib", version.ref = "arsclib" }
@@ -105,8 +103,6 @@ dexmaker = { module = "com.linkedin.dexmaker:dexmaker", version.ref = "dexmaker"
 #bouncycastle-pkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hidden-api-bypass" }
 libsu-core = { module = "com.github.topjohnwu.libsu:core", version.ref = "libsu" }
-libxposed-api = { module = "io.github.libxposed:api", version.ref = "libxposed" }
-libxposed-service = { module = "io.github.libxposed:service", version.ref = "libxposed" }
 
 ksp = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
 kotlinpoet-ksp = { module = "com.squareup:kotlinpoet-ksp", version.ref = "kotlinpoet" }

@@ -1,21 +1,21 @@
-# WeKite — Agent Guide
+# WeFuck — Agent Guide
 
 ## Build
 
 ```bash
-./x build           # debug (uses same signing as release)
-./x build --release # release (with optimization on)
-./x zygisk build    # standard universal APK + arm64/arm32 Zygisk module ZIP
+./x build           # internal debug APK payload (not a release artifact)
+./x build --release # internal release APK payload (not a release artifact)
+./x zygisk build --apk-release --release # sole release artifact: Zygisk ZIP
 # (./x is alias to `cargo xtask` which orchestrates the build process)
 ```
 
 - JDK 21
 - **Gradle does NOT build the Rust native lib.** `./gradlew assemble*` only packages whatever
-  prebuilt `libwekit_native.so` already sits in `app/src/main/jniLibs/<abi>/`. Compiling
-  `app/src/main/rust/wekit-native` and refreshing those `.so` files is xtask's job
+  prebuilt `libwefuck_native.so` already sits in `app/src/main/jniLibs/<abi>/`. Compiling
+  `app/src/main/rust/wefuck-native` and refreshing those `.so` files is xtask's job
   (`task_build_native`), so **always go through `./x`** — running Gradle directly will silently ship
   a stale native lib. Requires a Rust toolchain + the Android NDK and its Rust targets;
-  `./x configure` regenerates `wekit-native/.cargo/config.toml` from the local NDK and is invoked
+  `./x configure` regenerates `wefuck-native/.cargo/config.toml` from the local NDK and is invoked
   automatically by the build tasks.
 - `./x build --native-only` rebuilds just the native lib into `jniLibs/`
 - AGP 9, Gradle version catalog in `gradle/libs.versions.toml`
@@ -24,8 +24,7 @@
 
 - `app/` — main Android module, entrypoints, hooks, UI, native Rust lib
 - `libs/common/annotation-scanner/` — KSP annotation processor (`@Feature` scanner)
-- `libs/common/libxposed-api/` — compileOnly LibXposed API interface stubs (compileOnly since they are provided by user's Xposed framework)
-- `libs/common/bsh/` — submodule: forked BeanShell interpreter with snapshot serialization (`BshSnapshot`, `BshSnapshotHelper`); snapshots are encrypted AST byte representations used by the WAuxiliary Xposed module; `app/src/main/java/com.github.wekite/utils/BshSnapshotDecompiler.kt` — decompiles encrypted BeanShell snapshot files back into Java-like source code; the AES key was recovered from WAuxiliary's decompiled source
+- `libs/common/bsh/` — submodule: forked BeanShell interpreter with snapshot serialization (`BshSnapshot`, `BshSnapshotHelper`); snapshots are encrypted AST byte representations used by the WAuxiliary Xposed module; `app/src/main/java/com/smice/wefuck/utils/BshSnapshotDecompiler.kt` — decompiles encrypted BeanShell snapshot files back into Java-like source code; the AES key was recovered from WAuxiliary's decompiled source
 - `libs/common/reflekt/` — submodule: reflection utility library (`dev.ujhhgtg.reflekt`)
 - `libs/common/stubs/` — compileOnly stubs for WeChat and Android hidden classes
 - `buildSrc/` — custom Gradle tasks: `GenerateMethodHashesTask` (`IResolveDex` `resolveDex` method MD5 cache), `GenerateNewFeaturesTask` (features whose source file was added within 30 days of the HEAD commit → `NewFeatures.ADDED_AT_BY_NAME`, backing the 新功能 pseudo-category)
@@ -34,7 +33,7 @@
 
 ## Entry Points & Architecture
 
-- Xposed entry: `com.github.wekite.loader.entry.xp51.Xp51HookEntry` (legacy Xposed API 51+) and Zygisk native entry via `ZygiskEntry` / `LxpHookEntry` (standard build)
+- Zygisk-only entry: Rust `zygisk_module_entry` → `ZygiskEntry` → `ArtHookBridge`; no Xposed framework required. The APK is an internal ZIP payload, not a standalone release.
 - Unified flow: `UnifiedEntryPoint.entry()` → `StartupAgent.startup()` → `WeLauncher.init()`
 - Hook items annotated with `@Feature(path, description)`, auto-discovered by KSP annotation scanner at compile time
 - Base classes: `SwitchFeature` (toggle on/off), `ClickableFeature` (toggle on/off with onClick event), `ApiFeature` (always-on), `BaseFeature` (abstract base, do not use directly)
@@ -47,7 +46,7 @@
 
 ## Key Conventions
 
-- Package namespace: `com.github.wekite`
+- Package namespace: `com.smice.wefuck`
 - Min SDK 28, target SDK 37, compile SDK 37
 - Target: WeChat `com.tencent.mm`, versions 8.0.65–8.0.76. Current host info in `HostInfo`
 - Process targeting via `TargetProcesses`: override `startup()` to check
@@ -64,8 +63,8 @@
 
 ## Naming Conventions
 
-- 群聊: WeChat: chatroom; WeKite: group/群组
-- 朋友圈: WeChat: sns; WeKite: moment
+- 群聊: WeChat: chatroom; WeFuck: group/群组
+- 朋友圈: WeChat: sns; WeFuck: moment
 
 ## Context you need
 
@@ -75,4 +74,4 @@
 ## CI
 
 - GitHub Actions: builds on push to `master`
-- Artifacts published as GitHub Release (APK + Zygisk ZIP + update.json), see `VERSIONING.md`
+- Only the Zygisk ZIP is uploaded by CI and published as a GitHub Release asset; see `VERSIONING.md`

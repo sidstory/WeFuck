@@ -2,19 +2,16 @@
 
 ## 1. 模块不加载, 日志也没有报错
 
-Xposed / 免 Root 模式按照
-[此处说明](installation.md#修复微信热更新导致的模块不加载) 进行修复。
-
 Zygisk 模式先确认 WebUI 中对应 Android 用户和微信的开关已经打开, 再完全结束并
 重新启动微信。仍未加载时参见 [Zygisk 常见问题](zygisk.md#常见问题)。
 
 ## 2. 我的微信突然卡得要死, 狂吃内存
 
-尝试禁用「Xposed API 调用保护」和「隐藏应用列表」。
+先关闭近期启用的功能并重启微信，排除其他注入模块干扰，再提供日志和系统版本。
 
 ## 3. 模块数据在哪?
 
-`/sdcard/Android/data/<宿主包名>/WeKite`
+`/sdcard/Android/data/<宿主包名>/WeFuck`
 
 ## 4. 不受支持的旧版本启动一直弹 DEX 缓存更新怎么办?
 
@@ -24,9 +21,9 @@ Zygisk 模式先确认 WebUI 中对应 Android 用户和微信的开关已经打
 
 合并进了 [「聊天/聊天输入栏增强」](features/chat/chat-input-bar-enhancements.md)。
 
-## 6. LSPosed 提示「此模块是为较新的 Xposed 版本设计的, 因此某些功能可能无法使用」
+## 6. 还需要安装 LSPosed 或单独安装 APK 吗？
 
-忽略即可; 模块支持全部 Xposed API 版本。
+不需要。只需刷入 Zygisk ZIP 并开启对应微信实例的注入。APK 是 ZIP 内部载荷，不单独发布。
 
 ## 7. 模块出现问题 (例如找不到入口, 功能失效) 怎么办?
 

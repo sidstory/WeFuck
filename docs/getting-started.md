@@ -1,8 +1,8 @@
 # 快速开始
 
-## 什么是 WeKite？
+## 什么是 WeFuck？
 
-WeKite 是一个微信增强模块, 可以通过 Xposed、Zygisk 或免 Root 注入框架加载, 为微信提供大量额外功能和界面定制选项。
+WeFuck 是一个微信增强模块，仅通过 Zygisk 加载，为微信提供额外功能和界面定制选项。无需 LSPosed，不再支持 Xposed / 免 Root 加载。
 
 ## 需求
 
@@ -11,7 +11,7 @@ WeKite 是一个微信增强模块, 可以通过 Xposed、Zygisk 或免 Root 注
 | 宿主包名 | `com.tencent.mm` 或以 `com.tencent.mm` 开头的任意包名 |
 | 微信版本 | 详见下方「宿主版本支持」 |
 | Android 版本 | >= 9 (SDK >= 28) |
-| 加载方式 | Xposed API 51\~102 或 Zygisk |
+| 加载方式 | Root + 可用的 Zygisk 实现 |
 
 ### 宿主版本支持
 

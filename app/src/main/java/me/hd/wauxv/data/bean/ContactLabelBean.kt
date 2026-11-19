@@ -2,7 +2,7 @@ package me.hd.wauxv.data.bean
 
 import androidx.annotation.Keep
 import com.alibaba.fastjson2.JSONObject
-import com.github.wekite.features.api.core.WeContactLabelApi
+import com.smice.wefuck.features.api.core.WeContactLabelApi
 
 @Suppress("unused")
 @Keep

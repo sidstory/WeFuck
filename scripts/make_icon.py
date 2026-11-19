@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-# WeKite 正式图标生成：全部密度 webp（foreground 圆角全幅 / round 渐变 / monochrome 白飞机）
+# WeFuck 正式图标生成：全部密度 webp（foreground 圆角全幅 / round 渐变 / monochrome 白飞机）
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os
 
-ROOT = '/vol1/@appdata/trim.hermes/workspace/wekite-repo/app/src/main/res'
+ROOT = '/vol1/@appdata/trim.hermes/workspace/wefuck-repo/app/src/main/res'
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
 def grad_bg(size, c1, c2):
@@ -32,7 +32,7 @@ def draw_plane(d, size, cx, cy, s, lw, fill=(255,255,255,255), line=(170,205,240
     d.line([(int(cx-108*s), int(cy-18*s)), (int(cx-73*s), int(cy-53*s))], fill=line, width=lw)
 
 def full_icon(size, bg=True):
-    """完整图标：渐变圆角底 + 白纸飞机 + WeKite 文字。
+    """完整图标：渐变圆角底 + 白纸飞机 + WeFuck 文字。
     bg=True → 低版本 round 用全幅渐变圆角方;
     bg=False → adaptive foreground: 透明底 + 圆形渐变底(直径=安全区66%) + 缩小居中图形
     """
@@ -71,7 +71,7 @@ def full_icon(size, bg=True):
     draw_plane(d, size, cx, cy, ps, max(3, int(5*ps)))
     # 文字
     font = ImageFont.truetype(FONT, text_size)
-    txt = 'WeKite'
+    txt = 'WeFuck'
     w = d.textlength(txt, font=font)
     x = (size - w) / 2
     y = text_y

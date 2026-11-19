@@ -1,7 +1,7 @@
 package me.hd.wauxv.hook
 
 import androidx.annotation.Keep
-import com.github.wekite.loader.abc.IHookBridge
+import com.smice.wefuck.loader.abc.IHookBridge
 
 @Keep
 class HookHandle(val unhook: IHookBridge.MemberUnhookHandle) {

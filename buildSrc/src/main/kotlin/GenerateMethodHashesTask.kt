@@ -76,8 +76,8 @@ abstract class GenerateMethodHashesTask : DefaultTask() {
                 }
             }
 
-            // 2. Extract inline search blocks if they exist (by dexClass, by dexMethod, by dexConstructor)
-            val inlineKeywordRegex = Regex("""\bby\s+dex(?:Class|Method|Constructor)\b""")
+            // 2. Extract every inline Dex delegate, including field-only features.
+            val inlineKeywordRegex = Regex("""\bby\s+dex(?:Class|Method|Constructor|Field)\b""")
             val separatorRegex = Regex("""\b(val|fun|private|public|internal|class|object|override)\b""")
 
             clean.findAllCode(inlineKeywordRegex).forEach { match ->

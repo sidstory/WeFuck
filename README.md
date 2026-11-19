@@ -1,17 +1,25 @@
-# WeKite
+# WeFuck
 
-让微✉️更好用的轻量级增强模块 — 支持 LSPosed 与 Zygisk 双模式
+让微✉️更好用的轻量级增强模块 — 仅通过 Zygisk 加载，无需 LSPosed
 
-> 🙏 **致谢（原始上游 [WeKit](https://github.com/cwuom/WeKit)）**：本项目基于上游 WeKit 二次开发，感谢原作者的开源贡献。
+> 🙏 **致谢（原始上游 [WeKit](https://github.com/cwuom/WeKit)）**：本项目基于上游 WeKit / WeKite 二次开发，感谢原作者的开源贡献。
 >
 > 🤖 **本项目由 AI 编写**。
 >
-> ✅ **编译状态：CI 构建成功（最近一次：2026-11-14，v4.00）**
+> ⚠️ **本次完整重命名尚未完成编译和真机验证。历史版本的 CI 成功不代表本版本已验证。**
 >
-> - **LSPosed 版本**：APK 已签名，可安装测试（见下方安装说明）
-> - **Zygisk 版本**：模块包可用，支持 Magisk / KernelSU（见下方安装说明）
+> - **发布形式**：仅发布一个 Zygisk 模块 ZIP，APK 是包内载荷，不单独发布。
+> - **运行要求**：Magisk 开启 Zygisk，或 KernelSU 配合兼容的 Zygisk 实现；无需安装 LSPosed。
 
-WeKite 是一套针对微✉️的模块化增强方案：**64 个可开关功能，分九大类**（另有 37 个内部 API 项，其中 2 个是常驻组件；合计 **101**，就是 App 主页「全部功能」显示的数字 —— 只有前 64 个会出现在「功能」Tab 里）。核心设计是「不打扰、可开关、低开销」：
+### 重命名与迁移
+
+- 应用包名：`com.smice.wefuck`；模块 ID：`wefuck_zygisk`。
+- Zygisk 状态目录：`/data/adb/wefuck_zygisk`；宿主模块数据目录使用 `WeFuck`，MMKV ID 使用 `wefuck_prefs`。
+- 这是新的应用 / 模块身份，不会自动读取旧 WeKit / WeKite 的配置。请先导出旧配置、停用旧模块，再安装新版、启用对应微信实例并导入配置，避免重复注入。
+- 源码中的上游署名和真实仓库链接保留；当前下载 / 更新地址仍指向原仓库。发布到自己的仓库前，应修改 `AppUpdater.kt` 的 `REPO` 及文档中的下载地址。
+- 签名配置统一使用 `WEFUCK_KEYSTORE_FILE`、`WEFUCK_KEYSTORE_PASSWORD`、`WEFUCK_KEY_ALIAS`、`WEFUCK_KEY_PASSWORD`；CI 的 Base64 密钥 Secret 为 `WEFUCK_KEYSTORE_B64`，请同步更新仓库 Secrets。
+
+WeFuck 是一套针对微✉️的模块化增强方案：**64 个可开关功能，分九大类**（另有 37 个内部 API 项，其中 2 个是常驻组件；合计 **101**，就是 App 主页「全部功能」显示的数字 —— 只有前 64 个会出现在「功能」Tab 里）。核心设计是「不打扰、可开关、低开销」：
 
 - **每个功能都有独立开关** —— 不需要的直接关掉，等于不存在；能调参数的会在设置里带一个齿轮图标，点进去就是详细配置。
 - **全部本地运行**，不上传任何数据。AI 相关功能需要自备 API Key，消息只发往你自己填写的地址。
@@ -44,9 +52,9 @@ WeKite 是一套针对微✉️的模块化增强方案：**64 个可开关功�
 
 ## 🚀 快速上手
 
-1. **装**：LSPosed 模式装 APK；Zygisk 模式刷模块包（详见下方「📥 安装」）
-2. **开**：LSPosed 里启用模块并勾选微✉️作用域；Zygisk 模式在 Root 管理器的模块 WebUI 里为微✉️打开注入
-3. **进设置**：桌面 WeKite 图标，或 LSPosed 模块页里点 WeKite
+1. **装**：在 Root 管理器中刷入 Zygisk 模块 ZIP（详见下方「📥 安装」）
+2. **开**：在模块 WebUI 里为微✉️打开注入，然后完全重启微✉️
+3. **进设置**：微✉️「我 → 设置 → WeFuck 设置」。WebUI 管理注入目标，功能配置在微✉️内完成。
 
 设置页共四个 Tab：
 
@@ -230,34 +238,19 @@ WeKite 是一套针对微✉️的模块化增强方案：**64 个可开关功�
 
 ## 📥 安装
 
-> ✅ **LSPosed 版本已可安装使用**（从 [Releases](https://github.com/SymonChu/WeKite/releases) 下载）。
-
-### 方式一：LSPosed（Xposed 模式）
-
-**适用**：已安装 LSPosed 框架的设备
-
-1. 安装 [LSPosed](https://github.com/LSPosed/LSPosed) 框架（Android 8.0+）
-2. 从 [Releases](https://github.com/SymonChu/WeKite/releases) 下载 APK 并安装
-3. 打开 LSPosed → 模块 → 启用 WeKite
-4. 勾选作用域：**微✉️（com.tencent.mm）**
-5. 完全退出微✉️并重新打开
-
-**设置入口**：桌面 WeKite 图标，或 LSPosed 模块页点击 WeKite。
-
-**注意事项**：
-
-- 支持微✉️ 8.0.65 ~ 8.0.80（更高版本未经测试，出锚点问题时模块会在设置里报告）
-- 需在 LSPosed 中启用模块并勾选作用域，否则功能不生效
-- 部分功能修改微✉️界面，重启微✉️后生效
-
-### 方式二：Zygisk（Magisk / KernelSU）
+### Zygisk（Magisk / KernelSU）
 
 **适用**：已 Root 且启用 Zygisk 的设备（Magisk 或 KernelSU）
 
-1. 从 [Releases](https://github.com/SymonChu/WeKite/releases) 下载 `WeKite-*-release.zip`（Zygisk 模块包）
+1. 从 [Releases](https://github.com/SymonChu/WeKite/releases) 下载 `WeFuck-*-release.zip`（Zygisk 模块包）
 2. 在 Magisk / KernelSU 中刷入模块
 3. 重启设备
-4. 打开 Root 管理器中的 WeKite 模块 WebUI，为微✉️打开注入开关
+4. 打开 Root 管理器中的 WeFuck 模块 WebUI，为微✉️打开注入开关
+5. 完全退出微✉️并重新打开，在「我 → 设置 → WeFuck 设置」中配置功能
+
+KernelSU 本身不提供 Zygisk，需另行安装兼容的 Zygisk 实现。Magisk 用户若需要 WebUI，需使用支持模块 WebUI 的工具；也可通过模块内的 `config.sh` 管理注入目标（见 `wefuck-zygisk/README.md`）。
+
+升级前请在 LSPosed 中停用旧版 WeFuck，避免旧入口与 Zygisk 重复加载；无需为新版单独安装 APK。功能配置存放于对应微✉️实例的数据目录，迁移前建议导出备份。
 
 **特点**：
 
@@ -278,13 +271,10 @@ WeKite 是一套针对微✉️的模块化增强方案：**64 个可开关功�
 
 ```bash
 # 克隆（含子模块）
-git clone https://github.com/SymonChu/WeKite.git --recursive
-cd WeKite
+git clone https://github.com/SymonChu/WeKite.git WeFuck --recursive
+cd WeFuck
 
-# 构建 Xposed APK（release）
-./x build --release
-
-# 构建 Zygisk 模块
+# 构建唯一对外发布产物（自动构建内部 APK 和两种 ABI 的原生库）
 ./x zygisk build --apk-release --release
 ```
 
@@ -292,19 +282,20 @@ cd WeKite
 
 | 产物 | 路径 |
 |------|------|
-| Xposed APK | `app/build/outputs/apk/standard/release/` |
-| Zygisk 模块 | `wekite-zygisk/release/WeKite-*.zip` |
+| Zygisk 模块 | `wefuck-zygisk/release/WeFuck-*.zip` |
+
+`app/build/outputs/apk/release/` 下的 APK 仅是构建中间载荷，不作为发行资产。CI 只上传 Zygisk ZIP；Release 也只需上传该 ZIP，更新检查可从 ZIP 文件名读取版本号，无需额外 `update.json`。
 
 ## ❓ 常见问题
 
 **Q: 安装后找不到设置入口？**
-A: LSPosed 模式需在 LSPosed 中启用模块并勾选微✉️作用域；Zygisk 模式入口在 Root 管理器的模块 WebUI。两者入口不同，请确认你用的框架。
+A: 先在模块 WebUI 启用对应微✉️实例的注入并重启微✉️，然后打开微✉️「我 → 设置 → WeFuck 设置」。WebUI 只管理注入目标，不是功能设置页。
 
 **Q: 功能开关打开了，但没效果？**
-A: 依次检查：① LSPosed 里是否已启用模块并勾选了微✉️作用域；② 是否完全退出微✉️再重新打开（界面类功能基本都需要重启微信）；③ 该功能是否有额外前提 —— 例如「AI 聊天助手」需要先填接口地址与 Key，「自动回复」还需要打开全局总闸。
+A: 依次检查：① Zygisk 是否可用、模块是否启用、对应用户下的微✉️实例是否已开启注入；② 是否完全退出微✉️再重新打开；③ 该功能是否有额外前提 —— 例如「AI 聊天助手」需要先填接口地址与 Key，「自动回复」还需要打开全局总闸。
 
 **Q: 支持国内版微✉️吗？**
-A: 核心功能（Xposed 模式）支持 8.0.65~8.0.80 全部版本。
+A: 功能适配面向 8.0.65~8.0.80；实际可用性还受 Android / ROM 和 Zygisk ART Hook 兼容性影响，请以真机测试为准。
 
 **Q: 会不会上传我的聊天记录？**
 A: 不会。模块不联网上传任何数据。只有你自己开启的 AI 功能会发请求，且消息只会发往你在设置里填写的地址。
@@ -325,6 +316,6 @@ A: 设置 → 日志 Tab 里有「运行日志」与「崩溃日志」，可直�
 ## 🙏 致谢
 
 - [WeKit](https://github.com/Ujhhgtg/WeKit) — 上游项目
-- [WeKit](https://github.com/cwuom/WeKit) — WeKit 原始上游
+- [WeKit](https://github.com/cwuom/WeKit) — 原始上游
 - [WechatMonet](https://github.com/SaiOogcn/WechatMonet) — Overlay 主题参考
 - [WAuxiliary](https://github.com/HdShare/WAuxiliary_Public) · [QAuxiliary](https://github.com/cinit/QAuxiliary) · [FingerprintPay](https://github.com/eritpchy/FingerprintPay)

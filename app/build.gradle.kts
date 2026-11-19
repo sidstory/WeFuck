@@ -50,7 +50,7 @@ android {
         }
 
         buildConfigField("String", "COMMIT_HASH", "\"${gitHash}\"")
-        buildConfigField("String", "TAG", "\"WeKite\"")
+        buildConfigField("String", "TAG", "\"WeFuck\"")
         buildConfigField("long", "BUILD_TIMESTAMP", "${System.currentTimeMillis()}L")
     }
 
@@ -60,27 +60,7 @@ android {
         }
     }
 
-    // Two entry-point variants:
-    //  - standard: ships the modern libxposed entry point (entry/lxp/* sources +
-    //              META-INF/xposed/*), placed in the `standard` flavor source set.
-    //  - legacy:   omits both, so frameworks with poor libxposed compatibility fall
-    //              back to the traditional de.robv entry (Xp51HookEntry via
-    //              assets/xposed_init, which lives in `main` and is shared by both).
-    flavorDimensions += "entrypoint"
-    productFlavors {
-        create("standard") {
-            dimension = "entrypoint"
-            // ships the libxposed entry point (entry/lxp/* + META-INF/xposed/*)
-            buildConfigField("boolean", "HAS_LIBXPOSED_ENTRY", "true")
-            buildConfigField("String", "FLAVOR_SLUG", "\"standard\"")
-        }
-        create("legacy") {
-            dimension = "entrypoint"
-            // no libxposed entry; framework falls back to the de.robv api
-            buildConfigField("boolean", "HAS_LIBXPOSED_ENTRY", "false")
-            buildConfigField("String", "FLAVOR_SLUG", "\"legacy\"")
-        }
-    }
+    // This APK is the internal payload of the Zygisk ZIP, not an Xposed module.
 
     sourceSets["main"].jniLibs.directories += "src/main/jniLibs"
 
@@ -88,14 +68,14 @@ android {
 
     @Suppress("LocalVariableName")
     signingConfigs {
-        val _storeFile = System.getenv("WEKIT_KEYSTORE_FILE")
-            ?: runCatching { project.property("WEKIT_KEYSTORE_FILE") }.getOrNull() as? String?
-        val _storePassword = System.getenv("WEKIT_KEYSTORE_PASSWORD")
-            ?: runCatching { project.property("WEKIT_KEYSTORE_PASSWORD") }.getOrNull() as? String?
-        val _keyAlias = System.getenv("WEKIT_KEY_ALIAS")
-            ?: runCatching { project.property("WEKIT_KEY_ALIAS") }.getOrNull() as? String?
-        val _keyPassword = System.getenv("WEKIT_KEY_PASSWORD")
-            ?: runCatching { project.property("WEKIT_KEY_PASSWORD") }.getOrNull() as? String?
+        val _storeFile = System.getenv("WEFUCK_KEYSTORE_FILE")
+            ?: runCatching { project.property("WEFUCK_KEYSTORE_FILE") }.getOrNull() as? String?
+        val _storePassword = System.getenv("WEFUCK_KEYSTORE_PASSWORD")
+            ?: runCatching { project.property("WEFUCK_KEYSTORE_PASSWORD") }.getOrNull() as? String?
+        val _keyAlias = System.getenv("WEFUCK_KEY_ALIAS")
+            ?: runCatching { project.property("WEFUCK_KEY_ALIAS") }.getOrNull() as? String?
+        val _keyPassword = System.getenv("WEFUCK_KEY_PASSWORD")
+            ?: runCatching { project.property("WEFUCK_KEY_PASSWORD") }.getOrNull() as? String?
 
         val keystoreFile = _storeFile?.let { file(it) }
         if (keystoreFile != null && keystoreFile.exists() && _storePassword != null && _keyAlias != null && _keyPassword != null) {
@@ -139,7 +119,6 @@ android {
         )
         resources.merges += listOf(
             "META-INF/io.netty.versions.properties",
-            "META-INF/xposed/*",
             "org/mozilla/javascript/**"
         )
     }
@@ -173,10 +152,10 @@ tasks.withType<KotlinCompile> {
 val adbProvider = androidComponents.sdkComponents.adb
 androidComponents {
     onVariants { variant ->
-        // 输出 APK 名带语义化版本号: WeKite-1.1-standard-release.apk
+        // Internal Zygisk payload APK.
         variant.outputs.forEach { output ->
             output.outputFileName.set(
-                "WeKite-${libs.versions.versionName.get()}-${variant.flavorName}-${variant.buildType}.apk"
+                "WeFuck-${libs.versions.versionName.get()}-${variant.buildType}.apk"
             )
         }
 
@@ -193,7 +172,7 @@ androidComponents {
 
 val generateMethodHashes = tasks.register<GenerateMethodHashesTask>("generateMethodHashes") {
     description = "Generate resolveDex() method hashes"
-    group = "wekite"
+    group = "wefuck"
     sourceDir.set(file("src/main/java"))
     outputDir.set(layout.buildDirectory.dir("generated/source/methodhashes"))
     namespace.set(libs.versions.namespace.get())
@@ -245,9 +224,6 @@ dependencies {
 
     implementation(project(":libs:common:bsh"))
 
-    compileOnly(libs.legacyxposed.api)
-    compileOnly(libs.libxposed.api)
-    implementation(libs.libxposed.service)
     implementation(libs.dexkit)
     implementation(libs.hiddenapibypass)
     implementation(project(":libs:common:reflekt"))

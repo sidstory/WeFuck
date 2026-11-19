@@ -1,7 +1,7 @@
 package me.hd.wauxv.data.bean.info
 
 import androidx.annotation.Keep
-import com.github.wekite.features.api.core.models.WeContact
+import com.smice.wefuck.features.api.core.models.WeContact
 
 @Keep
 data class FriendInfo(

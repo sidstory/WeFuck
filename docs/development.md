@@ -3,8 +3,8 @@
 ## 1. 克隆仓库
 
 ```bash
-git clone https://github.com/SymonChu/WeKite.git --recursive
-cd WeKite
+git clone https://github.com/SymonChu/WeKite.git WeFuck --recursive
+cd WeFuck
 ```
 
 ## 2. 环境要求
@@ -87,7 +87,7 @@ exec cargo xtask "$@"
 生成:
 
 ```none
-app/src/main/rust/wekit-native/.cargo/config.toml
+app/src/main/rust/wefuck-native/.cargo/config.toml
 ```
 
 完整 APK 模式的 `./x build` 和 `./x run` 会自动执行该步骤。直接运行
@@ -98,27 +98,17 @@ app/src/main/rust/wekit-native/.cargo/config.toml
 
 ### 变体
 
-模块通过 `entrypoint` flavor 提供两个变体:
-
-- **standard**: 包含现代 libxposed API 入口
-  (`entry/lxp/*` 与 `META-INF/xposed/*`)。大多数用户应使用此变体。
-- **legacy**: 不包含 libxposed 入口和相关元数据, 使框架回退到传统
-  `de.robv.android.xposed` API (`Xp51HookEntry` 与 `assets/xposed_init`)。
-
-两个变体使用同一个 `applicationId`, 不能同时安装。
+仅保留 Zygisk 内部 APK 载荷，不再提供 `standard` / `legacy` flavor 或 Xposed 入口。
+APK 不是独立发行资产，CI 和 Release 只提供模块 ZIP。
 
 ### 构建
 
 ```bash
-# 两个 flavor 的 debug APK
+# 内部 debug APK
 ./x build
 
-# 两个 flavor 的 release APK
+# 内部 release APK
 ./x build --release
-
-# 只构建一个 flavor
-./x build --flavor standard
-./x build --flavor legacy --release
 
 # 只构建 Rust native 库, 跳过 Gradle
 ./x configure
@@ -129,37 +119,35 @@ app/src/main/rust/wekit-native/.cargo/config.toml
 完整 APK 构建依次执行:
 
 1. `./x configure`
-2. 为所选 ABI 编译 release 模式的 `libwekit_native.so`
+2. 为所选 ABI 编译 release 模式的 `libwefuck_native.so`
 3. 将 native 库复制到 `app/src/main/jniLibs/<abi>/`
 4. 执行对应的 Gradle `assemble` 任务
 
 `--abi` 可以重复指定。Rust native 支持 `arm64-v8a` 和 `armeabi-v7a`。
-`--native-only` 会忽略 `--flavor` 和 `--release`, native 库始终使用 Cargo release
+`--native-only` 会忽略 `--release`, native 库始终使用 Cargo release
 profile。
 
-Gradle 为每个 flavor 输出一个同时包含 ARM64 和 ARM32 native 库的 universal APK:
+Gradle 输出一个同时包含 ARM64 和 ARM32 native 库的 universal APK:
 
 ```none
-app/build/outputs/apk/standard/debug/app-standard-debug.apk
-app/build/outputs/apk/legacy/debug/app-legacy-debug.apk
+app/build/outputs/apk/debug/WeFuck-<versionName>-debug.apk
 ```
 
-release 产物位于对应的 `standard/release/` 和 `legacy/release/` 目录。
+release 载荷位于 `app/build/outputs/apk/release/` 目录。
 
 ### 安装
 
 连接 adb 设备后执行:
 
 ```bash
-# 默认安装 standard debug
+# 可选：安装内部 debug 载荷应用，不会启用微信注入
 ./x run
 ./x run --debug
 
-./x run --flavor standard --release
-./x run --flavor legacy
+./x run --release
 ```
 
-当前 `run` 命令执行 `installStandardDebug`、`installStandardRelease` 或对应的 legacy
+当前 `run` 命令执行 `installDebug` 或 `installRelease`
 Gradle 任务。它会先为默认的 ARM64 / ARM32 ABI 重新构建 native 库。
 
 存在多个 adb 设备时, 可通过 `ANDROID_SERIAL` 选择设备:
@@ -171,7 +159,7 @@ ANDROID_SERIAL=SERIAL ./x run
 可选: 应用基准配置 (Baseline Profile):
 
 ```bash
-adb shell cmd package compile -m speed-profile com.github.wekite
+adb shell cmd package compile -m speed-profile com.smice.wefuck
 ```
 
 ### 检查 Rust native 库
@@ -190,7 +178,7 @@ adb shell cmd package compile -m speed-profile com.github.wekite
 
 ## 5. Zygisk 模块
 
-Zygisk 模块使用 standard APK payload, 支持 `arm64-v8a` 和 `armeabi-v7a`。
+Zygisk 模块使用内部 universal APK payload, 支持 `arm64-v8a` 和 `armeabi-v7a`，不依赖 LSPosed。
 
 ### 构建 ZIP
 
@@ -204,13 +192,12 @@ Zygisk 模块使用 standard APK payload, 支持 `arm64-v8a` 和 `armeabi-v7a`�
 # release APK + debug Zygisk
 ./x zygisk build --apk-release --debug
 
-# 复用已有 standard APK 输出
+# 复用已有 APK 输出
 ./x zygisk build --skip-apk-build
 
-# 为每种 ABI 显式指定 APK
+# 显式指定一个含双 ABI 的 universal APK
 ./x zygisk build --skip-apk-build \
-  --apk app/build/outputs/apk/standard/debug/app-standard-arm64-v8a-debug.apk \
-  --apk app/build/outputs/apk/standard/debug/app-standard-armeabi-v7a-debug.apk
+  --apk app/build/outputs/apk/debug/WeFuck-<versionName>-debug.apk
 
 # 同时保存未剥离 native 符号
 ./x zygisk build --save-symbols
@@ -233,13 +220,13 @@ Zygisk 模块使用 standard APK payload, 支持 `arm64-v8a` 和 `armeabi-v7a`�
 模块 ZIP 输出到:
 
 ```none
-wekite-zygisk/release/WeKite-<versionCode>-<versionName>-release.zip
+wefuck-zygisk/release/WeFuck-<versionCode>-<versionName>-release.zip
 ```
 
 使用 `--save-symbols` 时, 符号包输出到:
 
 ```none
-wekite-zygisk/symbols/WeKite-<versionCode>-<versionName>-release-symbols.zip
+wefuck-zygisk/symbols/WeFuck-<versionCode>-<versionName>-release-symbols.zip
 ```
 
 ### Native 构建与清理
@@ -278,4 +265,4 @@ wekite-zygisk/symbols/WeKite-<versionCode>-<versionName>-release-symbols.zip
 重启设备。
 
 `--skip-build` 按 Zygisk profile 选择 release 或 debug ZIP, 再使用
-`wekite-zygisk/release/` 中修改时间最新的对应 ZIP。
+`wefuck-zygisk/release/` 中修改时间最新的对应 ZIP。

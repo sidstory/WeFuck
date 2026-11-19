@@ -20,7 +20,7 @@ local.properties
 /.kotlin
 /nul
 /app/nul
-/app/src/main/jniLibs/*/libwekit_native.so
+/app/src/main/jniLibs/*/libwefuck_native.so
 /build-logic/convention/build/
 
 /decrypted_wechat.db

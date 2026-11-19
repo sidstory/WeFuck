@@ -1,8 +1,8 @@
-//! WeKite xtask — build automation for the WeKite Android project.
+//! WeFuck xtask — build automation for the WeFuck Android project.
 //!
 //! Usage: cargo xtask <COMMAND>
 //!
-//!   configure            Regenerate wekit-native/.cargo/config.toml from the local NDK.
+//!   configure            Regenerate wefuck-native/.cargo/config.toml from the local NDK.
 //!   build [OPTIONS]      Build the project (default: full Android debug build via Gradle).
 //!   zygisk <COMMAND>     Build, package, and install the Zygisk module.
 //!   check [OPTIONS]      Run `cargo check` on the native library.
@@ -67,9 +67,9 @@ static ABI_TABLE: &[AbiSpec] = &[
 /// ABIs included in the universal APK (the default build targets).
 static RELEASE_ABIS: &[&str] = &["arm64-v8a", "armeabi-v7a"];
 
-const ZYGISK_CARGO_PACKAGE: &str = "wekite-zygisk";
-const ZYGISK_MODULE_ID: &str = "wekite_zygisk";
-const ZYGISK_MODULE_NAME: &str = "WeKite";
+const ZYGISK_CARGO_PACKAGE: &str = "wefuck-zygisk";
+const ZYGISK_MODULE_ID: &str = "wefuck_zygisk";
+const ZYGISK_MODULE_NAME: &str = "WeFuck";
 
 struct ZygiskAbiSpec {
     android_name: &'static str,
@@ -95,7 +95,7 @@ static ZYGISK_ABIS: &[ZygiskAbiSpec] = &[
 #[derive(Parser)]
 #[command(
     name = "cargo xtask",
-    about = "WeKite build automation",
+    about = "WeFuck build automation",
     long_about = None,
     disable_help_subcommand = true,
 )]
@@ -106,18 +106,18 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Regenerate wekit-native/.cargo/config.toml from the local NDK.
+    /// Regenerate wefuck-native/.cargo/config.toml from the local NDK.
     Configure,
 
     /// Build the project.
     ///
-    /// Default: runs `./gradlew assembleDebug` (full Android + Rust via Gradle).
+    /// Default: builds the internal APK payload (Rust first, then Gradle).
     /// Pass --native-only to compile only the Rust .so and copy it to jniLibs/.
     Build(BuildArgs),
 
     /// Install and launch the app on a connected device or emulator.
     ///
-    /// Runs `./gradlew install<Flavor><Type>` (default: `installDebug`).
+    /// Installs the optional payload app (default: `installDebug`); does not enable injection.
     Run(RunArgs),
 
     /// Build, package, and install the Zygisk module.
@@ -137,12 +137,6 @@ struct BuildArgs {
     #[arg(long)]
     native_only: bool,
 
-    /// Build a specific app flavor (standard or legacy).
-    /// Defaults to both (`assembleDebug` / `assembleRelease`).
-    /// Ignored with --native-only.
-    #[arg(short, long, value_enum)]
-    flavor: Option<Flavor>,
-
     /// Build a release build instead of debug.
     /// Ignored with --native-only.
     #[arg(long)]
@@ -155,11 +149,6 @@ struct BuildArgs {
 /// Arguments for `run` (install + launch via Gradle).
 #[derive(Args)]
 struct RunArgs {
-    /// App flavor to install (standard or legacy).
-    /// Defaults to standard — both flavors cannot be installed side-by-side.
-    #[arg(short, long, value_enum, default_value = "standard")]
-    flavor: Flavor,
-
     /// Explicitly install the debug build (default).
     #[arg(long, conflicts_with = "release")]
     debug: bool,
@@ -264,7 +253,7 @@ struct ZygiskBuildArgs {
     #[arg(long)]
     skip_apk_build: bool,
 
-    /// Also write an unstripped native-symbol ZIP under wekite-zygisk/symbols/.
+    /// Also write an unstripped native-symbol ZIP under wefuck-zygisk/symbols/.
     #[arg(long)]
     save_symbols: bool,
 }
@@ -319,12 +308,6 @@ struct NativeArgs {
     abis: Vec<String>,
 }
 
-#[derive(ValueEnum, Clone, Debug)]
-enum Flavor {
-    Standard,
-    Legacy,
-}
-
 // ── Entry point ────────────────────────────────────────────────────────────────
 
 fn print_banner() {
@@ -336,7 +319,7 @@ fn print_banner() {
     | |/ |/ /  __/ /| |/ / /_
     |__/|__/\___/_/ |_/_/\__/
 
-[WeKite] WeChat, now with superpowers
+[WeFuck] WeChat, now with superpowers
 "#
     );
 }
@@ -370,13 +353,13 @@ fn workspace_root() -> PathBuf {
         }
         dir = dir
             .parent()
-            .unwrap_or_else(|| panic!("workspace root not found; run from inside the WeKite repo"))
+            .unwrap_or_else(|| panic!("workspace root not found; run from inside the WeFuck repo"))
             .to_owned();
     }
 }
 
 fn native_crate_dir(root: &Path) -> PathBuf {
-    root.join("app/src/main/rust/wekit-native")
+    root.join("app/src/main/rust/wefuck-native")
 }
 
 fn jni_libs_dir(root: &Path) -> PathBuf {
@@ -384,7 +367,7 @@ fn jni_libs_dir(root: &Path) -> PathBuf {
 }
 
 fn zygisk_dir(root: &Path) -> PathBuf {
-    root.join("wekite-zygisk")
+    root.join("wefuck-zygisk")
 }
 
 // ── ABI resolution ─────────────────────────────────────────────────────────────
@@ -566,14 +549,14 @@ fn task_configure() -> Result<()> {
 
     let out = out.trim_end_matches('\n').to_owned() + "\n";
 
-    // Write for wekit-native
+    // Write for wefuck-native
     let config_path = native_crate_dir(&root).join(".cargo/config.toml");
     fs::create_dir_all(config_path.parent().unwrap())?;
     fs::write(&config_path, &out)
         .with_context(|| format!("failed to write {}", config_path.display()))?;
     println!("configure: wrote {}", config_path.display());
 
-    // Write for wekite-zygisk (same linker config + extra linker flags for symbol visibility)
+    // Write for wefuck-zygisk (same linker config + extra linker flags for symbol visibility)
     let zygisk_config_path = zygisk_dir(&root).join("native/.cargo/config.toml");
     fs::create_dir_all(zygisk_config_path.parent().unwrap())?;
     fs::write(&zygisk_config_path, &out)
@@ -593,16 +576,10 @@ fn task_build(args: BuildArgs) -> Result<()> {
     }
 }
 
-/// Compose a Gradle task name from a verb, optional flavor, and profile.
-///
-/// Examples: `assemble` + `Standard` + `Release` → `assembleStandardRelease`
-fn gradle_variant_task(verb: &str, flavor: Option<&Flavor>, release: bool) -> String {
+/// Compose a task name for the single Zygisk payload variant.
+fn gradle_variant_task(verb: &str, release: bool) -> String {
     let profile = if release { "Release" } else { "Debug" };
-    match flavor {
-        None => format!("{verb}{profile}"),
-        Some(Flavor::Standard) => format!("{verb}Standard{profile}"),
-        Some(Flavor::Legacy) => format!("{verb}Legacy{profile}"),
-    }
+    format!("{verb}{profile}")
 }
 
 /// Full Android build via the Gradle wrapper (native lib compiled first).
@@ -610,7 +587,7 @@ fn task_build_android(args: &BuildArgs) -> Result<()> {
     task_configure()?;
     task_build_native(&args.native.abis)?;
     let root = workspace_root();
-    let gradle_task = gradle_variant_task("assemble", args.flavor.as_ref(), args.release);
+    let gradle_task = gradle_variant_task("assemble", args.release);
     println!("build: ./gradlew {gradle_task}");
     run_gradlew(&[&gradle_task], &root)
 }
@@ -620,7 +597,7 @@ fn task_run(args: RunArgs) -> Result<()> {
     task_configure()?;
     task_build_native(&[])?;
     let root = workspace_root();
-    let gradle_task = gradle_variant_task("install", Some(&args.flavor), args.is_release());
+    let gradle_task = gradle_variant_task("install", args.is_release());
     println!("run: ./gradlew {gradle_task}");
     run_gradlew(&[&gradle_task], &root)
 }
@@ -645,9 +622,9 @@ fn task_build_native(abi_args: &[String]) -> Result<()> {
         let so_src = root
             .join("target")
             .join(spec.cargo_triple)
-            .join("release/libwekit_native.so");
+            .join("release/libwefuck_native.so");
         let so_dst_dir = jni_libs_dir(&root).join(spec.android_name);
-        let so_dst = so_dst_dir.join("libwekit_native.so");
+        let so_dst = so_dst_dir.join("libwefuck_native.so");
 
         fs::create_dir_all(&so_dst_dir)
             .with_context(|| format!("could not create {}", so_dst_dir.display()))?;
@@ -925,11 +902,11 @@ fn task_zygisk_build(args: &ZygiskBuildArgs) -> Result<PathBuf> {
     let apk_profile = args.apk_profile.resolve();
     let zygisk_profile = args.zygisk_profile.resolve();
     if !args.skip_apk_build {
-        // Gradle does NOT compile wekit-native — the `configureCargo` / native-build tasks were
+        // Gradle does NOT compile wefuck-native — the `configureCargo` / native-build tasks were
         // removed from the build script when the toolchain moved into xtask, so `assemble*` only
         // packages whatever prebuilt .so already sits in app/src/main/jniLibs. `task_build_android`
         // and `task_run` account for that; this path used to not, which meant `./x zygisk build`
-        // and `./x zygisk flash` silently shipped a stale libwekit_native.so no matter how many
+        // and `./x zygisk flash` silently shipped a stale libwefuck_native.so no matter how many
         // times the Rust sources changed.
         //
         // Both ABIs unconditionally: the module payload requires a universal APK (see
@@ -939,7 +916,6 @@ fn task_zygisk_build(args: &ZygiskBuildArgs) -> Result<PathBuf> {
 
         let gradle_task = gradle_variant_task(
             "assemble",
-            Some(&Flavor::Standard),
             matches!(apk_profile, ZygiskBuildProfile::Release),
         );
         println!("zygisk(apk): ./gradlew {gradle_task}");
@@ -972,7 +948,7 @@ fn apk_abis(path: &Path) -> Result<Vec<&'static str>> {
         .iter()
         .filter_map(|abi| {
             archive
-                .by_name(&format!("lib/{}/libwekit_native.so", abi.android_name))
+                .by_name(&format!("lib/{}/libwefuck_native.so", abi.android_name))
                 .ok()
                 .map(|_| abi.android_name)
         })
@@ -993,7 +969,7 @@ fn resolve_zygisk_payload_apk(
     let candidates = if let Some(path) = provided {
         vec![
             path.canonicalize()
-                .with_context(|| format!("WeKite APK does not exist: {}", path.display()))?,
+                .with_context(|| format!("WeFuck APK does not exist: {}", path.display()))?,
         ]
     } else {
         let output_dir = root.join("app/build/outputs/apk");
@@ -1015,10 +991,10 @@ fn resolve_zygisk_payload_apk(
             .collect::<Vec<_>>()
     };
 
-    let mut resolved: Option<(bool, std::time::SystemTime, PathBuf)> = None;
+    let mut resolved: Option<(std::time::SystemTime, PathBuf)> = None;
     for candidate in candidates {
         if !candidate.is_file() {
-            bail!("WeKite APK does not exist: {}", candidate.display());
+            bail!("WeFuck APK does not exist: {}", candidate.display());
         }
         let abis = apk_abis(&candidate)?;
         if !ZYGISK_ABIS
@@ -1027,30 +1003,31 @@ fn resolve_zygisk_payload_apk(
         {
             continue;
         }
-        let is_standard = candidate
-            .components()
-            .any(|component| component.as_os_str() == "standard");
+        // Never pick a stale APK left over from the removed Xposed flavors.
+        if provided.is_none()
+            && candidate.components().any(|component| {
+                component.as_os_str() == "standard" || component.as_os_str() == "legacy"
+            })
+        {
+            continue;
+        }
         let modified = file_modified(&candidate);
-        let use_candidate =
-            resolved
-                .as_ref()
-                .is_none_or(|(current_standard, current_modified, _)| {
-                    provided.is_none()
-                        && (is_standard, modified) > (*current_standard, *current_modified)
-                });
+        let use_candidate = resolved.as_ref().is_none_or(|(current_modified, _)| {
+            provided.is_none() && modified > *current_modified
+        });
         if use_candidate {
-            resolved = Some((is_standard, modified, candidate));
+            resolved = Some((modified, candidate));
         }
     }
 
-    resolved.map(|(_, _, path)| path).with_context(|| {
+    resolved.map(|(_, path)| path).with_context(|| {
         let source = if provided.is_some() {
             "the provided --apk"
         } else {
             "app/build/outputs/apk"
         };
         format!(
-            "no universal WeKite APK containing {} found in {source}",
+            "no universal WeFuck APK containing {} found in {source}",
             ZYGISK_ABIS
                 .iter()
                 .map(|abi| abi.android_name)
@@ -1099,7 +1076,7 @@ fn export_zygisk_payload(apk: &Path, payload_dir: &Path) -> Result<()> {
         }
     }
 
-    let apk_destination = payload_dir.join("wekite.apk");
+    let apk_destination = payload_dir.join("wefuck.apk");
     fs::copy(apk, &apk_destination).with_context(|| {
         format!(
             "could not copy payload {} to {}",
@@ -1352,7 +1329,7 @@ fn package_zygisk_module(
     let source = resolve_zygisk_payload_apk(root, apk_profile, explicit_apk)?;
     export_zygisk_payload(&source, &payload_dir)?;
     println!(
-        "zygisk(package): embedded {} -> payload/wekite.apk (DEX extracted during installation)",
+        "zygisk(package): embedded {} -> payload/wefuck.apk (DEX extracted during installation)",
         source.display()
     );
 
@@ -1388,7 +1365,7 @@ fn latest_zygisk_zip(root: &Path, profile: ZygiskBuildProfile) -> Result<PathBuf
             path.is_file()
                 && path
                     .file_name()
-                    .is_some_and(|name| name.to_string_lossy().starts_with("WeKite-"))
+                    .is_some_and(|name| name.to_string_lossy().starts_with("WeFuck-"))
                 && path
                     .file_name()
                     .is_some_and(|name| name.to_string_lossy().ends_with(&suffix))
@@ -1433,7 +1410,7 @@ fn install_zygisk_zip(
         .and_then(|name| name.to_str())
         .context("Zygisk ZIP name must be UTF-8")?;
     let remote_zip = format!("/data/local/tmp/{zip_name}");
-    let remote_script = "/data/local/tmp/install_wekite_zygisk.sh";
+    let remote_script = "/data/local/tmp/install_wefuck_zygisk.sh";
     let script = zygisk_dir(root).join("scripts/install_module.sh");
     run_adb(
         root,
@@ -1631,41 +1608,41 @@ mod tests {
         let explicit_debug = parse_run_args(&["--debug"]);
 
         assert_eq!(
-            gradle_variant_task("install", Some(&default.flavor), default.is_release()),
-            "installStandardDebug",
+            gradle_variant_task("install", default.is_release()),
+            "installDebug",
         );
         assert_eq!(
-            gradle_variant_task(
-                "install",
-                Some(&explicit_debug.flavor),
-                explicit_debug.is_release(),
-            ),
-            "installStandardDebug",
+            gradle_variant_task("install", explicit_debug.is_release()),
+            "installDebug",
         );
     }
 
     #[test]
     fn run_profile_flags_select_the_expected_variant() {
-        let legacy_debug = parse_run_args(&["--flavor", "legacy", "--debug"]);
+        let debug = parse_run_args(&["--debug"]);
         let release = parse_run_args(&["--release"]);
 
         assert_eq!(
-            gradle_variant_task(
-                "install",
-                Some(&legacy_debug.flavor),
-                legacy_debug.is_release(),
-            ),
-            "installLegacyDebug",
+            gradle_variant_task("install", debug.is_release()),
+            "installDebug",
         );
         assert_eq!(
-            gradle_variant_task("install", Some(&release.flavor), release.is_release()),
-            "installStandardRelease",
+            gradle_variant_task("install", release.is_release()),
+            "installRelease",
         );
     }
 
     #[test]
     fn run_rejects_conflicting_profile_flags() {
         assert!(Cli::try_parse_from(["xtask", "run", "--debug", "--release"]).is_err());
+    }
+
+    #[test]
+    fn removed_xposed_flavors_are_rejected() {
+        for flavor in ["standard", "legacy"] {
+            assert!(Cli::try_parse_from(["xtask", "build", "--flavor", flavor]).is_err());
+            assert!(Cli::try_parse_from(["xtask", "run", "--flavor", flavor]).is_err());
+        }
     }
 
     #[test]
@@ -1698,8 +1675,8 @@ mod tests {
 
     #[test]
     fn zygisk_build_accepts_only_one_universal_apk() {
-        let args = parse_zygisk_build_args(&["--apk", "wekite-universal.apk"]);
-        assert_eq!(args.apk, Some(PathBuf::from("wekite-universal.apk")));
+        let args = parse_zygisk_build_args(&["--apk", "wefuck-universal.apk"]);
+        assert_eq!(args.apk, Some(PathBuf::from("wefuck-universal.apk")));
 
         assert!(
             Cli::try_parse_from([

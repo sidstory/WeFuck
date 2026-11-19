@@ -1,0 +1,7 @@
+id=${moduleId}
+name=${moduleName}
+version=${versionName}
+versionCode=${versionCode}
+author=smice
+description=WeFuck — Wechat Zygisk Mod
+#updateJson=

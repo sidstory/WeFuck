@@ -1,7 +1,7 @@
 package me.hd.wauxv.data.bean.info
 
 import androidx.annotation.Keep
-import com.github.wekite.features.api.core.models.WeGroup
+import com.smice.wefuck.features.api.core.models.WeGroup
 
 @Keep
 data class GroupInfo(

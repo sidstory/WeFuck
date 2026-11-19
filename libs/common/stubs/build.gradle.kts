@@ -19,7 +19,7 @@ kotlin {
 }
 
 configure<LibraryExtension> {
-    namespace = "com.github.wekite.stubs"
+    namespace = "com.smice.wefuck.stubs"
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()

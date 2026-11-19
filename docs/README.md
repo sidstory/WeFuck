@@ -1,6 +1,6 @@
-# WeKite
+# WeFuck
 
-WeKite 是一个微信增强模块, 支持通过 Xposed 框架或 Zygisk 模块加载, 提供大量微信增强功能。
+WeFuck 是一个微信增强模块，仅通过 Zygisk 加载，无需 LSPosed。发行版只有一个 Zygisk ZIP，APK 是包内载荷。
 
 [![CI 状态](https://github.com/SymonChu/WeKite/actions/workflows/ci.yml/badge.svg)](https://github.com/SymonChu/WeKite/actions/workflows/ci.yml)
 
@@ -24,7 +24,7 @@ WeKite 是一个微信增强模块, 支持通过 Xposed 框架或 Zygisk 模块�
 - 反射移植至 reflekt
 - 原生库移植至 Rust
 - 修复问题
-- 无须禁用「Xposed API 调用保护」
+- 无需安装 Xposed 框架
 - 大量新功能
 
 ## 联系
